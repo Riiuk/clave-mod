@@ -1,0 +1,5 @@
+{
+  "name": "clave-mod",
+  "owner": { "name": "Riiuk" },
+  "plugins": [{ "name": "clave", "source": "./" }]
+}
