@@ -2,7 +2,7 @@
 
 Un mod para [Claude Code](https://claude.com/claude-code) que guarda claves y contraseñas en tu ordenador **sin que pasen por el chat ni lleguen al modelo**.
 
-Escribes `/clave` y un nombre, se abre una pantalla aparte, pegas la clave ahí (no se ve) y pulsas Intro. Claude solo se entera del nombre y de cuántos caracteres tiene. Después puede usarla desde el fichero para configurar lo que le pidas.
+Escribes `/clave` y un nombre, se abre una pantalla aparte, pegas la clave ahí (no se ve) y pulsas Intro. Claude solo se entera del nombre, de cuántos caracteres tiene y del fichero donde está. Después puede usarla desde ahí para configurar lo que le pidas, en cualquier sesión.
 
 ## Instalar
 

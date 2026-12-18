@@ -109,7 +109,12 @@ export const register: Register = on => {
     if (exitCode !== 0) return { text: `No se ha podido guardar «${primera}» (error ${exitCode}).` }
     const { size } = await $.fs.stat(`${dir}/${primera}`)
 
-    return { text: `Guardada la clave «${primera}» (${size} caracteres) en este ordenador.` }
+    return {
+      text: `Guardada la clave «${primera}» (${size} caracteres) en este ordenador.`,
+      context: [
+        `La clave está en el fichero ~/.claves/${primera} (sin salto de línea al final). Úsala desde ahí, por la entrada estándar o leyéndola en el propio comando, y nunca la imprimas, la repitas ni la escribas en un repositorio.`,
+      ],
+    }
   })
 
   on('tool.call', async ($, e, next) => {

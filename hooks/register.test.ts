@@ -39,6 +39,7 @@ test('/clave abre el programa con el nombre y no enseña el valor', async ($, on
   ordenador(on, pasos)
   const r: any = await $.command.run({ command: 'clave', args: 'supabase' } as any)
   expect(r.text).toBe('Guardada la clave «supabase» (19 caracteres) en este ordenador.')
+  expect(r.context[0].includes('~/.claves/supabase')).toBe(true)
   expect(pasos.length).toBe(1)
   expect(pasos[0]?.includes('terminal')).toBe(true)
 })
