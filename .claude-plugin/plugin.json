@@ -1,6 +1,6 @@
 {
   "name": "clave",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Guarda claves y contraseñas en tu ordenador con /clave, sin que pasen por el chat ni lleguen al modelo",
   "author": { "name": "Riiuk" },
   "license": "MIT"

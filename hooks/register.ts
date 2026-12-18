@@ -1,7 +1,7 @@
 import type { EngineInterface, Register } from 'claude-code'
 
 // /clave <nombre>: pide una clave SIN que se vea y la guarda en ~/.claves/<nombre> (solo para el usuario).
-// Quien la pide es un programa aparte, dueño del terminal mientras dura: lo que se pega no pasa por el chat, ni por este mod, ni por el modelo.
+// Quien la pide es un programa aparte (en Windows, una ventana): lo que se pega no pasa por el chat, ni por este mod, ni por el modelo.
 // Además, si la salida de una herramienta llevara una clave guardada, se tapa antes de que el modelo la lea.
 
 const NOMBRE = /^[a-z0-9][a-z0-9._-]{0,60}$/
@@ -26,8 +26,27 @@ printf '%s' "$v" > "$t" && mv -f "$t" "$d/$1" || { rm -f "$t"; exit 4; }
 type Guardada = { nombre: string; valor: string }
 let cache: { cuando: number; claves: Guardada[] } | undefined
 
-const carpeta = async ($: EngineInterface): Promise<string> =>
-  `${(await $.env.get('HOME')) ?? ''}/.claves`
+const esWindows = async ($: EngineInterface): Promise<boolean> =>
+  (await $.env.get('OS')) === 'Windows_NT'
+
+async function carpeta($: EngineInterface): Promise<string> {
+  const casa = (await esWindows($)) ? await $.env.get('USERPROFILE') : await $.env.get('HOME')
+
+  return `${casa ?? ''}/.claves`
+}
+
+// Pide la clave fuera de Claude Code: en Linux y Mac, un programa al que se le cede el terminal;
+// en Windows, donde eso no se puede, una ventana propia (pedir.ps1). Ninguno devuelve lo que se pega.
+async function pedir($: EngineInterface, nombre: string): Promise<number> {
+  const { exitCode } = (await esWindows($))
+    ? await $.process.run(
+        ['powershell.exe', '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', `${$.plugin.root}/hooks/pedir.ps1`, '-Nombre', nombre],
+        { timeoutMs: 600_000 },
+      )
+    : await $.process.run(['bash', '-c', PEDIR, 'clave', nombre], { terminal: true })
+
+  return exitCode
+}
 
 async function nombres($: EngineInterface): Promise<string[]> {
   const dir = await carpeta($)
@@ -103,7 +122,7 @@ export const register: Register = on => {
       }
     }
 
-    const { exitCode } = await $.process.run(['bash', '-c', PEDIR, 'clave', primera], { terminal: true })
+    const exitCode = await pedir($, primera)
     cache = undefined
     if (exitCode === 3 || exitCode === 130) return { text: `Cancelado: no se ha guardado «${primera}».` }
     if (exitCode !== 0) return { text: `No se ha podido guardar «${primera}» (error ${exitCode}).` }
